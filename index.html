@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>设备中控 UI 原型</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #05070c;
+      --panel: #0b1119;
+      --panel-2: #0f1722;
+      --line: #1a2432;
+      --text: #e6edf5;
+      --muted: #8fa3bc;
+      --accent: #49c9ff;
+      --ok: #8ae68a;
+      --warn: #ffd166;
+
+      /* spacing tokens */
+      --space-out: 8px;
+      --space-gap: 10px;
+      --space-pad: 12px;
+
+      /* type scale */
+      --type-primary: clamp(58px, 11vh, 96px);
+      --type-value: clamp(22px, 3.8vh, 36px);
+      --type-label: clamp(13px, 1.8vh, 17px);
+      --type-meta: clamp(11px, 1.5vh, 13px);
+
+      --topbar-h: 42px;
+      --nav-w: 92px;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    body {
+      background: radial-gradient(circle at 50% -20%, #14243a, var(--bg) 45%);
+      color: var(--text);
+      padding: var(--space-out);
+    }
+
+    .app {
+      height: calc(100vh - var(--space-out) * 2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(17, 24, 36, .9), rgba(8, 13, 20, .95));
+      display: grid;
+      grid-template-rows: var(--topbar-h) 1fr;
+      overflow: hidden;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-pad);
+      font-size: var(--type-label);
+      color: var(--muted);
+    }
+
+    .layout {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: var(--nav-w) minmax(0, 1fr);
+      gap: var(--space-gap);
+      padding: var(--space-gap);
+    }
+
+    .nav {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: var(--space-gap) 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: var(--type-meta);
+      cursor: pointer;
+    }
+
+    .nav button.active {
+      color: var(--text);
+      border-color: #2a5276;
+      background: linear-gradient(180deg, #102238, #0d1b2d);
+    }
+
+    .main {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+    }
+
+    .page {
+      display: none;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      gap: var(--space-gap);
+    }
+
+    .page.active { display: flex; flex-direction: column; }
+
+    .card, .tile, .strip-item {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    /* Charging page */
+    .charge-main {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: var(--space-gap);
+    }
+
+    .focus {
+      padding: 16px;
+      display: grid;
+      align-content: space-between;
+      gap: 10px;
+    }
+    .focus .meta { font-size: var(--type-label); color: var(--muted); }
+    .soc {
+      font-size: var(--type-primary);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: .95;
+      margin: 0;
+    }
+    .phase {
+      font-size: clamp(22px, 3.2vh, 34px);
+      margin: 0;
+    }
+    .progress {
+      height: 12px;
+      border-radius: 999px;
+      background: #0a1018;
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .progress > span {
+      display: block;
+      width: 78%;
+      height: 100%;
+      background: linear-gradient(90deg, #2c7df6, var(--accent));
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      font-size: var(--type-label);
+      color: var(--muted);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tile {
+      padding: 10px;
+      display: grid;
+      align-content: center;
+      gap: 6px;
+    }
+    .tile .k { font-size: var(--type-meta); color: var(--muted); }
+    .tile .v { font-size: var(--type-value); font-weight: 650; }
+
+    .strip {
+      height: 78px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .strip-item {
+      padding: 8px 10px;
+      display: grid;
+      align-content: center;
+      gap: 5px;
+    }
+    .strip-item .k { font-size: var(--type-meta); color: var(--muted); }
+    .strip-item .v { font-size: clamp(17px, 2.6vh, 24px); }
+
+    /* Energy page */
+    .flow-canvas {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      gap: var(--space-gap);
+      align-items: center;
+    }
+    .node-col {
+      display: grid;
+      gap: 8px;
+    }
+    .node {
+      padding: 12px;
+      text-align: center;
+    }
+    .node h4 { margin: 0 0 6px; font-size: var(--type-label); color: var(--muted); }
+    .node p { margin: 0; font-size: var(--type-value); }
+    .hub {
+      padding: 14px;
+      border: 1px solid #2a6fa2;
+      box-shadow: 0 0 26px rgba(73, 201, 255, .2);
+    }
+    .hub .main-p {
+      font-size: clamp(36px, 6vh, 60px);
+      margin: 2px 0;
+      font-weight: 700;
+      text-align: center;
+    }
+    .hub .eta {
+      text-align: center;
+      color: var(--muted);
+      font-size: var(--type-label);
+    }
+
+    /* Control page */
+    .control-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-gap);
+    }
+    .group {
+      padding: 10px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 8px;
+    }
+    .group h3 {
+      margin: 0;
+      font-size: var(--type-label);
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .rows {
+      display: grid;
+      gap: 6px;
+      align-content: start;
+    }
+    .row {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0a1018;
+      font-size: var(--type-label);
+    }
+    .row .label { color: var(--muted); font-size: var(--type-meta); }
+    .row .value { font-size: clamp(16px, 2.4vh, 24px); font-weight: 640; }
+    .switch {
+      display: inline-flex;
+      gap: 4px;
+      background: #091019;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .switch span {
+      font-size: var(--type-meta);
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .switch span.on {
+      background: #1f3852;
+      color: #d9efff;
+    }
+
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>HHS-ENERGY CONTROLLER</div>
+      <div>在线 · 2026-03-08 14:38</div>
+    </header>
+
+    <div class="layout">
+      <nav class="nav">
+        <button class="active" data-page="charge">充电页</button>
+        <button data-page="flow">能量流</button>
+        <button data-page="control">控制页</button>
+      </nav>
+
+      <main class="main">
+        <section class="page active" id="charge">
+          <div class="charge-main">
+            <article class="card focus">
+              <div>
+                <p class="meta">主状态</p>
+                <h1 class="soc">78<span style="font-size:45%">%</span></h1>
+                <p class="phase">恒压阶段 · CV</p>
+              </div>
+              <div class="progress"><span></span></div>
+              <div class="summary">
+                <div>ETA: <strong>00:42</strong></div>
+                <div>状态: <strong class="ok">充电稳定</strong></div>
+                <div>目标 SOC: <strong>90%</strong></div>
+                <div>效率: <strong>95.3%</strong></div>
+              </div>
+            </article>
+
+            <aside class="metrics">
+              <div class="tile"><span class="k">电压</span><span class="v">52.8 V</span></div>
+              <div class="tile"><span class="k">电流</span><span class="v">34.6 A</span></div>
+              <div class="tile"><span class="k">板温</span><span class="v">46.2 ℃</span></div>
+              <div class="tile"><span class="k">电池温度</span><span class="v">38.7 ℃</span></div>
+              <div class="tile"><span class="k">最低单体</span><span class="v">3.296 V</span></div>
+              <div class="tile"><span class="k">ΔV</span><span class="v warn">18 mV</span></div>
+            </aside>
+          </div>
+
+          <footer class="strip">
+            <div class="strip-item"><span class="k">SOH</span><span class="v">96%</span></div>
+            <div class="strip-item"><span class="k">循环次数</span><span class="v">412</span></div>
+            <div class="strip-item"><span class="k">目标电压</span><span class="v">54.6 V</span></div>
+            <div class="strip-item"><span class="k">目标 SOC</span><span class="v">90%</span></div>
+            <div class="strip-item"><span class="k">均衡状态</span><span class="v ok">进行中</span></div>
+            <div class="strip-item"><span class="k">保护状态</span><span class="v ok">正常</span></div>
+          </footer>
+        </section>
+
+        <section class="page" id="flow">
+          <div class="flow-canvas">
+            <div class="node-col">
+              <div class="card node"><h4>PV 输入</h4><p>2.8 kW</p></div>
+              <div class="card node"><h4>ADP 输入</h4><p>1.5 kW</p></div>
+            </div>
+
+            <div class="card hub">
+              <h4 style="text-align:center; margin:0; color:var(--muted)">DC/DC 主枢纽</h4>
+              <div class="main-p">4.1 kW</div>
+              <div class="eta">转换效率 96.1% · 输出稳定</div>
+            </div>
+
+            <div class="node-col">
+              <div class="card node"><h4>BAT 电池</h4><p>+4.0 kW</p></div>
+            </div>
+          </div>
+          <footer class="strip">
+            <div class="strip-item"><span class="k">PV 电压</span><span class="v">352 V</span></div>
+            <div class="strip-item"><span class="k">ADP 电压</span><span class="v">226 V</span></div>
+            <div class="strip-item"><span class="k">母线电压</span><span class="v">398 V</span></div>
+            <div class="strip-item"><span class="k">电池电流</span><span class="v">76 A</span></div>
+            <div class="strip-item"><span class="k">损耗功率</span><span class="v">0.16 kW</span></div>
+            <div class="strip-item"><span class="k">运行模式</span><span class="v">并网优先</span></div>
+          </footer>
+        </section>
+
+        <section class="page" id="control">
+          <div class="control-grid">
+            <article class="card group">
+              <h3>充电控制</h3>
+              <div class="rows">
+                <div class="row"><span class="label">充电开关</span><span class="value ok">ON</span></div>
+                <div class="row"><span class="label">模式</span><span class="value">自动</span></div>
+                <div class="row"><span class="label">目标 SOC</span><span class="value">90%</span></div>
+                <div class="row"><span class="label">限流</span><span class="value">40 A</span></div>
+              </div>
+            </article>
+
+            <article class="card group">
+              <h3>通道 / 外设</h3>
+              <div class="rows">
+                <div class="row"><span class="label">PV 通道</span><span class="value ok">已连接</span></div>
+                <div class="row"><span class="label">ADP 通道</span><span class="value ok">已连接</span></div>
+                <div class="row"><span class="label">风扇</span><span class="value">72%</span></div>
+                <div class="row"><span class="label">继电器</span><span class="value">闭合</span></div>
+              </div>
+            </article>
+
+            <article class="card group">
+              <h3>系统 / 设备</h3>
+              <div class="rows">
+                <div class="row">
+                  <span class="label">主题</span>
+                  <span class="switch"><span>浅色</span><span class="on">深色</span></span>
+                </div>
+                <div class="row"><span class="label">通信状态</span><span class="value ok">正常</span></div>
+                <div class="row"><span class="label">告警</span><span class="value">0</span></div>
+                <div class="row"><span class="label">固件</span><span class="value">v2.4.9</span></div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.nav button');
+    const pages = document.querySelectorAll('.page');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((b) => b.classList.remove('active'));
+        pages.forEach((p) => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.page).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
